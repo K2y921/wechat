@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>添加我的微信</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 320px;
+            width: 100%;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background-color: #07c160; /* 微信绿 */
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        h2 { margin: 10px 0; font-size: 18px; color: #333; }
+        p { color: #666; font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+        
+        .wechat-id-box {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            word-break: break-all;
+            position: relative;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px 0;
+            margin: 10px 0;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-copy {
+            background-color: #07c160;
+            color: white;
+        }
+        .btn-open {
+            background-color: #fff;
+            color: #07c160;
+            border: 1px solid #07c160;
+        }
+        .btn:active { opacity: 0.8; }
+        
+        .tip {
+            font-size: 12px;
+            color: #999;
+            margin-top: 15px;
+        }
+        
+        /* 简单的动画 */
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .card { animation: pop 0.4s ease-out; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="avatar">微</div>
+    <h2>添加好友</h2>
+    <p>长按识别二维码或点击下方按钮复制微信号，打开微信即可添加。</p>
+    
+    <!-- 这里显示你的微信号 -->
+    <div class="wechat-id-box" id="wechatIdDisplay">加载中...</div>
+
+    <button class="btn btn-copy" onclick="copyWeChat()">📋 一键复制微信号</button>
+    <button class="btn btn-open" onclick="openWeChat()">💬 打开微信</button>
+
+    <p class="tip">如果无法自动跳转，请手动打开微信搜索上方号码</p>
+</div>
+
+<script>
+    // ================= 配置区域 =================
+    const MY_WECHAT_ID = "YOUR_WECHAT_ID"; // 【重要】请在这里替换成你的真实微信号
+    // ===========================================
+
+    const displayEl = document.getElementById('wechatIdDisplay');
+    displayEl.textContent = MY_WECHAT_ID;
+
+    // 复制功能
+    function copyWeChat() {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(MY_WECHAT_ID).then(() => {
+                showFeedback("✅ 已复制！快去微信粘贴吧");
+                // 复制后尝试自动唤起微信（针对部分安卓）
+                setTimeout(openWeChat, 500);
+            }).catch(err => {
+                fallbackCopy();
+            });
+        } else {
+            fallbackCopy();
+        }
+    }
+
+    // 旧版浏览器兼容复制
+    function fallbackCopy() {
+        const textArea = document.createElement("textarea");
+        textArea.value = MY_WECHAT_ID;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            showFeedback("✅ 已复制！");
+            setTimeout(openWeChat, 500);
+        } catch (err) {
+            showFeedback("❌ 复制失败，请手动长按复制上方号码");
+        }
+        document.body.removeChild(textArea);
+    }
+
+    // 尝试唤起微信
+    function openWeChat() {
+        // 尝试调用 URL Scheme
+        window.location.href = "weixin://";
+        
+        // 兼容性提示：如果是iOS，weixin://通常只能打开微信首页，不能直接到添加页
+        // 所以必须依赖用户手动粘贴
+        setTimeout(() => {
+           // 可以在这里加一个延时提示，如果用户还没操作
+        }, 1000);
+    }
+
+    // 简单的反馈提示
+    function showFeedback(msg) {
+        const btn = document.querySelector('.btn-copy');
+        const originalText = btn.textContent;
+        btn.textContent = msg;
+        btn.style.backgroundColor = "#333";
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.style.backgroundColor = "#07c160";
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
